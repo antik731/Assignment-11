@@ -1,0 +1,200 @@
+---
+title: "Assignemnt 11"
+author: "Antik Salimullah"
+format: html
+editor: visual
+---
+
+# Load the data
+
+```{r}
+library(tidyverse)
+
+ratings <- tibble(
+  Name = c("Alex Carter", "Maya Patel", "Daniel Kim",
+           "Sofia Martinez", "Marcus Johnson", "Priya Shah",
+           "Ethan Brooks", "Nina Rahman"),
+  `Dune: Part Two` = c(5,4,5,4,3,5,NA,4),
+  `Inside Out 2` = c(4,5,NA,4,5,4,5,NA),
+  `Deadpool & Wolverine` = c(4,5,4,NA,4,5,3,5),
+  Wicked = c(5,NA,4,5,4,3,4,5),
+  `Alien: Romulus` = c(3,4,3,4,NA,4,5,4),
+  `The Substance` = c(NA,4,5,4,5,NA,4,3)
+)
+```
+
+# Inspect the data
+
+```{r}
+head(ratings)
+dim(ratings)
+str(ratings)
+```
+
+# Creating a rating matrix
+
+```{r}
+rating_matrix <- ratings %>%
+  column_to_rownames(var = "Name") %>%
+  as.matrix()
+
+rating_matrix
+
+user_means <- rowMeans(rating_matrix, na.rm = TRUE)
+knitr::kable(rating_matrix)
+
+centered_matrix <- sweep(rating_matrix, 1, user_means, "-")
+knitr::kable(centered_matrix, digits = 2)
+
+centered_matrix
+```
+
+# Calculate Cosine Similarity 
+
+```{r}
+similarity_matrix <- centered_matrix
+
+similarity_matrix[is.na(similarity_matrix)] <- 0
+```
+
+```{r}
+dot_product <- similarity_matrix %*% t(similarity_matrix)
+
+user_norms <- sqrt(rowSums(similarity_matrix^2))
+
+cosine_similarity <- dot_product / outer(user_norms, user_norms)
+
+knitr::kable(cosine_similarity, digits = 2)
+```
+
+# Predict Missing Ratings
+
+```{r}
+user <- "Alex Carter"
+movie <- "The Substance"
+
+rated_users <- !is.na(rating_matrix[, movie])
+```
+
+# Identify Similar Users
+
+```{r}
+similar_users <- cosine_similarity[user, ] > 0 & rated_users
+
+similar_users
+```
+
+# Extract Similarity Scores and Ratings 
+
+```{r}
+weights <- cosine_similarity[user, similar_users]
+
+weights
+```
+
+# **Extract Mean-Centered Ratings**
+
+```{r}
+neighbor_ratings <- centered_matrix[similar_users, movie]
+
+neighbor_ratings
+```
+
+# Calculate Weighted Average
+
+```{r}
+weighted_rating <- sum(weights * neighbor_ratings) / sum(weights)
+
+weighted_rating
+```
+
+# Calculate the Predicted Rating
+
+```{r}
+predicted_rating <- user_means[user] + weighted_rating
+
+predicted_rating
+```
+
+# **Create a Prediction Function**
+
+```{r}
+predict_rating <- function(user, movie) {
+  
+  rated_users <- !is.na(rating_matrix[, movie])
+  
+  similar_users <- cosine_similarity[user, ] > 0 & rated_users
+  
+  weights <- cosine_similarity[user, similar_users]
+  
+  neighbor_ratings <- centered_matrix[similar_users, movie]
+  
+  weighted_rating <- sum(weights * neighbor_ratings) / sum(weights)
+  
+  predicted_rating <- user_means[user] + weighted_rating
+  
+  return(predicted_rating)
+}
+```
+
+# Recommendations 
+
+```{r}
+recommendations <- ratings %>%
+  pivot_longer(
+    cols = -Name,
+    names_to = "Movie",
+    values_to = "Rating"
+  ) %>%
+  filter(is.na(Rating)) %>%
+  mutate(Predicted_Rating = map2_dbl(Name, Movie, predict_rating)) %>%
+  select(-Rating)
+
+knitr::kable(recommendations, digits = 2)
+```
+
+# Evaluation 
+
+```{r}
+errors <- c()
+
+for (i in seq_len(nrow(rating_matrix))) {
+  for (j in seq_len(ncol(rating_matrix))) {
+    
+    if (!is.na(rating_matrix[i, j])) {
+      
+      train <- rating_matrix
+      train[i, j] <- NA
+      
+      means <- rowMeans(train, na.rm = TRUE)
+      centered <- sweep(train, 1, means, "-")
+      
+      sim <- centered
+      sim[is.na(sim)] <- 0
+      
+      norms <- sqrt(rowSums(sim^2))
+      cosine <- (sim %*% t(sim)) / outer(norms, norms)
+      
+      neighbors <- cosine[i, ] > 0 & !is.na(train[, j])
+      neighbors[is.na(neighbors)] <- FALSE
+      
+      if (any(neighbors)) {
+        w <- cosine[i, neighbors]
+        prediction <- means[i] +
+          sum(w * centered[neighbors, j]) / sum(w)
+      } else {
+        prediction <- means[i]
+      }
+      
+      errors <- c(errors, rating_matrix[i, j] - prediction)
+    }
+  }
+}
+
+RMSE <- sqrt(mean(errors^2))
+RMSE
+```
+
+# **Conclusion**
+
+The user-to-user collaborative filtering model successfully predicted all eight missing movie ratings. Using leave-one-out validation, the model produced an RMSE of 1.094. The small survey dataset is a limitation that may affect prediction accuracy.
