@@ -1,0 +1,48 @@
+---
+title: "Analyze Spotify's Recommendation System"
+author: "Antik S."
+format: html
+editor: visual
+---
+
+# Introduction
+
+Spotify has established itself as the leader in the music streaming industry through its modern and interactive user interface and extensive music library. Despite competition from Apple Music and Tidal, which used various marketing strategies to capture market share, Spotify has remained resilient. At the end of 2025, Spotify had approximately 289 million paid subscribers compared to Apple Music's estimated 116 million. One of Spotify's greatest competitive advantages is its recommendation system and personalized playlists, which make discovering new music that aligns with users' tastes almost effortless.
+
+# **Scenario Design**
+
+| Questions | Listener Perspective | Artist Perspective | Spotify Perspective |
+|------------------|------------------|------------------|------------------|
+| Who are the target users? | Music listeners and subscribers. | Musicians and producers. | Spotify's business teams. |
+| What are their key goals? | Discover new music. | Gain exposure and increase streams. | Increase revenue and retain subscribers. |
+| How can the recommendation system help? | Generate personalized playlists. | Introduce music to relevant audiences. | Increase user engagement. |
+
+# **Attempt to Reverse Engineer**
+
+Spotify's user interface is modern and offers a wide range of personalized features. On the home page, users are presented with recently played playlists and albums, followed by new music from artists they frequently listen to. If a user recently listened to a podcast, Spotify will also recommend similar podcasts. This demonstrates that the recommendation system adapts not only to the user's taste but also to the type of media they consume. Scrolling further down, users are presented with personalized playlists categorized by genre, mood and listening preferences.
+
+Spotify also introduced a Running Mode feature, where users can customize playlists based on their workout duration, intensity and preferred BPM (beats per minute). For example, a user might start their run listening to Taylor Swift and transition into more energetic EDM tracks toward the end. Spotify also allows users to customize song transitions, create collaborative playlists with friends and discover artists performing at nearby venues.
+
+Based on these observations, Spotify appears to utilize a hybrid recommendation system that combines multiple techniques:
+
+- **Collaborative Filtering:** Recommends music based on the listening habits of users with similar musical tastes.
+
+- **Content-Based Filtering:** Recommends songs based on similarities in musical characteristics, such as genre and tempo.
+
+- **Behavioral Data:** Uses listening history, skipped songs, searches and saved music to continuously improve recommendations.
+
+- **Context-Based Recommendations:** Provides recommendations based on location, activities and listening preferences.
+
+According to Spotify's engineering team, the company also combines human-curated content with machine learning algorithms to personalize playlists, a technique they call "Algotorial." Overall, Spotify's recommendation system creates a highly personalized experience that encourages music discovery and keeps users engaged.
+
+# **What Can Spotify Improve?**
+
+Although Spotify's recommendation system is effective, there are a few areas where it could improve.
+
+- **Improved Shuffle:** There are times when Spotify repeatedly plays the same songs, even after restarting the shuffle. As a user, restarting a shuffle often means that the current selection is not enjoyable. A simple improvement would be to introduce a "New Shuffle" feature that generates a fresh selection of songs while minimizing repetition.
+
+- **Custom Shuffle:** Spotify could allow users to manually select multiple genres or artists to shuffle together. Within that selection, the recommendation system could introduce new songs that align with the user's chosen preferences.
+
+- **Discovery Mode:** As someone who listens to a wide variety of genres, recommendations based on similarity can become repetitive over time. Spotify could introduce a mode that intentionally recommends artists and genres outside of a user's typical listening preferences. This would encourage musical exploration and potentially increase user engagement.
+
+These improvements would give users greater control over their listening experience while maintaining the benefits of Spotify's recommendation system.
